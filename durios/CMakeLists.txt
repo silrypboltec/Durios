@@ -806,7 +806,10 @@ protobuf_generate(
 	PROTOC_OUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/proto
 )
 
-install(TARGETS ${TARGET})
+add_executable(durios-ctl src/ctl/main.cpp)
+target_link_libraries(durios-ctl PRIVATE durios-ipc)
+
+install(TARGETS ${TARGET} durios-ctl)
 
 if (BUILD_TESTS)
 	find_package(Catch2 3 REQUIRED)

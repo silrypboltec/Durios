@@ -173,12 +173,15 @@ std::vector<AppPtr> XdgAppDatabase::findAssociations(const QString &mimeName) co
   std::set<std::string> seen;
   std::vector<AppPtr> openers;
   std::queue<QString> mimeStack;
+  std::set<QString> visitedMimes; // the MIME parent graph can contain cycles
 
   mimeStack.emplace(mimeName);
 
   while (!mimeStack.empty()) {
     auto mime = mimeStack.front();
     mimeStack.pop();
+
+    if (!visitedMimes.insert(mime).second) continue;
 
     for (const auto &parent : m_mimeDb.mimeTypeForName(mime).parentMimeTypes()) {
       mimeStack.emplace(parent);
