@@ -1,9 +1,11 @@
 #include "theme/theme-db.hpp"
+#include "theme/dms-theme.hpp"
 #include "theme/theme-file.hpp"
 #include "theme/theme-parser.hpp"
 #include "durios.hpp"
 #include "xdgpp/env/env.hpp"
 #include <filesystem>
+#include <qfile.h>
 #include <qfilesystemwatcher.h>
 #include <qlogging.h>
 
@@ -25,6 +27,7 @@ ThemeDatabase::ThemeDatabase() : m_watcher(new QFileSystemWatcher) {
 
   connect(&m_watcherDebounce, &QTimer::timeout, this, &ThemeDatabase::scan);
   connect(m_watcher.get(), &QFileSystemWatcher::directoryChanged, this, &ThemeDatabase::directoryChanged);
+  connect(m_watcher.get(), &QFileSystemWatcher::fileChanged, this, [this] { m_watcherDebounce.start(); });
 }
 
 void ThemeDatabase::scan() {
@@ -39,6 +42,25 @@ void ThemeDatabase::scan() {
   mapping[defaultDark->id()] = defaultDark;
   themes.emplace_back(defaultLight);
   mapping[defaultLight->id()] = defaultLight;
+
+  const auto loadDmsTheme = [&] {
+    QFile file(dms::kittyThemePath());
+    // the watch is lost when the file is replaced, so it is added again on every scan
+    m_watcher->addPath(file.fileName());
+    if (!file.open(QIODevice::ReadOnly)) return;
+
+    auto data = dms::parseKittyTheme(file.readAll());
+    if (!data) {
+      qWarning() << "Failed to parse DMS theme at" << file.fileName() << data.error();
+      return;
+    }
+    if (mapping.contains(data->id)) return;
+
+    data->path = dms::kittyThemePath();
+    auto theme = std::make_shared<ThemeFile>(*data);
+    themes.emplace_back(theme);
+    mapping[theme->id()] = theme;
+  };
 
   for (const auto &path : m_searchPaths) {
     for (const auto &entry : std::filesystem::directory_iterator(path, ec)) {
@@ -62,6 +84,8 @@ void ThemeDatabase::scan() {
       mapping[file->id()] = file;
     }
   }
+
+  loadDmsTheme();
 
   for (const auto theme : themes) {
     if (theme->id() == defaultDark->id() || theme->id() == defaultLight->id()) continue;
@@ -115,4 +139,5 @@ void ThemeDatabase::reinstallWatches() {
   for (const auto &path : searchPaths()) {
     m_watcher->addPath(path.c_str());
   }
+  m_watcher->addPath(dms::kittyThemePath().parent_path().c_str());
 }

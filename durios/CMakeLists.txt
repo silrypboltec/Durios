@@ -408,6 +408,8 @@ set(SRCS
 	src/theme/theme-parser.cpp
 	src/theme/theme-db.hpp
 	src/theme/theme-db.cpp
+	src/theme/dms-theme.hpp
+	src/theme/dms-theme.cpp
 
 	src/extensions/durios/search-emojis/search-emojis-view.hpp
 	src/extensions/durios/search-emojis/search-emojis-view.cpp
@@ -808,8 +810,11 @@ install(TARGETS ${TARGET})
 
 if (BUILD_TESTS)
 	find_package(Catch2 3 REQUIRED)
-	add_executable(durios-tests tests/wifi-parsers.cpp src/extensions/wifi/wifi-parsers.cpp)
+	add_executable(durios-tests
+		tests/wifi-parsers.cpp src/extensions/wifi/wifi-parsers.cpp
+		tests/dms-theme.cpp src/theme/dms-theme.cpp
+	)
 	target_include_directories(durios-tests PRIVATE src)
 	target_compile_features(durios-tests PRIVATE cxx_std_26)
-	target_link_libraries(durios-tests PRIVATE Catch2::Catch2WithMain Qt6::Core)
+	target_link_libraries(durios-tests PRIVATE Catch2::Catch2WithMain Qt6::Core Qt6::Gui xdgpp)
 endif()
