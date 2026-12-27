@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Durios
+GenericName=Durios
+Comment=A focused launcher for your desktop
+Exec=durios server --replace
+Terminal=false
+Icon=durios
+Categories=Utility;Accessibility;
+NoDisplay=false
+Actions=open;close;toggle
+StartupWMClass=durios
+StartupNotify=false
+
+[Desktop Action open]
+Name=Open Durios Window
+Exec=durios open
+
+[Desktop Action close]
+Name=Close Durios Window
+Exec=durios close
+
+[Desktop Action toggle]
+Name=Toggle Durios Window
+Exec=durios toggle

@@ -1,0 +1,11 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/bin">
+  	<file alias="extension-manager">@CMAKE_BINARY_DIR@/extension-runtime.js</file>
+  </qresource>
+  <qresource>
+  	<file alias="config.jsonc">@ASSET_PATH@/config.jsonc</file>
+  	<file alias="nerdfont/glyphnames.json">@ASSET_PATH@/nerdfont/glyphnames.json</file>
+  	<file alias="nerdfont/search-data.json">@ASSET_PATH@/nerdfont/search-data.json</file>
+  </qresource>
+</RCC>

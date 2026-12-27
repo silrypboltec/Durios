@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Durios Deeplink Handler
+GenericName=Durios Deeplink Handler
+Comment=Open Durios Deeplinks
+Exec=durios %u
+Terminal=false
+Icon=durios
+Categories=System;Utility;
+NoDisplay=true
+MimeType=x-scheme-handler/durios;x-scheme-handler/vicinae;x-scheme-handler/raycast;x-scheme-handler/com.raycast;
